@@ -14,7 +14,6 @@ class StatusResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        // $locale = $request->header('Accept-Language', $request->input('lang', 'en'));
         return [
             'id' => $this->id,
             'type' => $this->type,
