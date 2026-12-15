@@ -31,9 +31,6 @@ class RefundController extends Controller
         if ($user->isCustomer()) {
             $query->where('request_by', $user->id);
         } elseif ($user->isStoreAdmin() || $user->isCashier()) {
-            // Store Admins only see refunds tied to orders fulfilled through
-            // their own stores; Cashiers inherit their assigned branch's
-            // store_admin scope.
             $this->scopeToStoreOwnerVia($query, $user, 'order.branch.store');
         } elseif (!$user->isSuperAdmin()) {
             return response()->json(['success' => false, 'message' => 'Unauthorized access.'], 403);

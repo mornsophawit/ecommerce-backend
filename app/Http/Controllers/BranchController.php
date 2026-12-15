@@ -19,9 +19,6 @@ class BranchController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        // This endpoint is public (no 'auth:api' middleware), so the default
-        // guard stays 'web'. Resolve the 'api' (JWT) guard explicitly so an
-        // optional Bearer token from a logged-in admin/cashier is honored.
         /** @var User|null $user */
         $user = auth('api')->user();
         
@@ -36,7 +33,6 @@ class BranchController extends Controller
             } elseif ($user->isCustomer() || $user->isSuperAdmin()) {
                 // Super Admins and Customers see all branches (no filters added here)
             } else {
-                // Catch-all block for any unhandled roles to keep the API secure
                 return response()->json(['success' => false, 'message' => 'Access Denied.'], 403);
             }
         } else {
@@ -124,7 +120,6 @@ class BranchController extends Controller
      */
     public function show(Branch $branch): JsonResponse
     {
-        // Public endpoint: resolve the 'api' guard explicitly (see index()).
         /** @var User|null $user */
         $user = auth('api')->user();
 
@@ -149,27 +144,6 @@ class BranchController extends Controller
             'data' => new BranchResource($branch)
         ], 200);
     }
-
-    // public function show(Branch $branch): JsonResponse
-    // {
-    //     /** @var User $user */
-    //     $user = auth()->user();
-
-    //     if ($user->isStoreAdmin()) {
-    //         $branch->load('store');
-    //         if ($branch->store->created_by !== $user->id) {
-    //             return response()->json(['success' => false, 'message' => 'Access Denied.'], 403);
-    //         }
-    //     }
-
-    //     $branch->load(['store', 'creator', 'updater']);
-
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'Branch details retrieved successfully.',
-    //         'data' => new BranchResource($branch)
-    //     ], 200);
-    // }
 
     /**
      * Update the specified branch.

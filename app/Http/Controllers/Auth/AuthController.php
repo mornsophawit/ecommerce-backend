@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\EmailOtp;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
@@ -47,7 +46,7 @@ class AuthController extends Controller
         $user = auth()->user();
 
         if ($user->status !== 'active') {
-            auth()->logout(); // invalidate this attempt
+            auth()->logout();
             return response()->json([
                 'success' => false,
                 'message' => 'This account is inactive. Please contact support.',
@@ -59,8 +58,6 @@ class AuthController extends Controller
             'token'   => $token,
             'user'    => $user,
         ]);
-
-        // return response()->json(compact('token'));
     }
 
     public function me()
@@ -76,7 +73,6 @@ class AuthController extends Controller
 
     public function refresh()
     {
-        // return response()->json(['token' => auth()->refresh()]);
         return response()->json(['token' => JWTAuth::refresh(JWTAuth::getToken())]);
     }
 
@@ -157,7 +153,7 @@ class AuthController extends Controller
         $user = User::create([
             'name'     => $otp->payload['name'],
             'email'    => $request->email,
-            'password' => $otp->payload['password'], // already hashed
+            'password' => $otp->payload['password'],
             'role'     => 'customer',
             'status'   => 'active',
         ]);

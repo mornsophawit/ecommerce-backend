@@ -222,43 +222,6 @@ class UserController extends Controller
         ], 200);
     }
 
-    /**
-     * Quick status-only toggle, used by the table's status switch so a
-     * full edit form round-trip isn't required for a simple activate/deactivate.
-     */
-    // public function updateStatus(Request $request, User $targetUser): JsonResponse
-    // {
-    //     /** @var User $user */
-    //     $user = auth()->user();
-
-    //     if (!$user->isSuperAdmin()) {
-    //         return response()->json(['success' => false, 'message' => 'Action Unauthorized.'], 403);
-    //     }
-
-    //     $validator = Validator::make($request->all(), [
-    //         'status' => 'required|in:active,inactive',
-    //     ]);
-
-    //     if ($validator->fails()) {
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Validation error.',
-    //             'errors' => $validator->errors(),
-    //         ], 422);
-    //     }
-
-    //     $targetUser->update([
-    //         'status' => $request->input('status'),
-    //         'updated_by' => $user->id,
-    //     ]);
-
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'User status updated successfully.',
-    //         'data' => new UserResource($targetUser),
-    //     ], 200);
-    // }
-
     public function destroy(User $targetUser): JsonResponse
     {
         /** @var User $user */
@@ -286,7 +249,6 @@ class UserController extends Controller
 
     /**
      * PATCH/PUT status only — used by the admin table switch.
-     * PUT/PATCH /api/users/{targetUser}/status
      */
     public function updateStatus(Request $request, User $targetUser): JsonResponse
     {
@@ -319,7 +281,7 @@ class UserController extends Controller
             ], 422);
         }
 
-        // Optional: prevent deactivating yourself
+        // Prevent deactivating yourself
         if (
             (int) $targetUser->id === (int) $user->id
             && $request->input('status') === 'inactive'

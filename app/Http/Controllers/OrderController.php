@@ -29,9 +29,6 @@ class OrderController extends Controller
         if ($user->isCustomer()) {
             $query->where('created_by', $user->id);
         } elseif ($user->isStoreAdmin() || $user->isCashier()) {
-            // Store Admins only see orders fulfilled through branches under
-            // their own stores; Cashiers inherit their assigned branch's
-            // store_admin scope.
             $this->scopeToStoreOwnerVia($query, $user, 'branch.store');
         } elseif (!$user->isSuperAdmin()) {
             return response()->json(['success' => false, 'message' => 'Unauthorized role.'], 403);
@@ -75,11 +72,8 @@ class OrderController extends Controller
         $validator = Validator::make($request->all(), [
             'fulfillment_type' => 'required|in:shipping,pos',
             'payment_method'   => 'required|in:cash,khqr,aba,stripe',
-            // Delivery address is mandatory for online dispatch but bypassed for POS physical registers
             'address_id'       => 'required_if:fulfillment_type,shipping|nullable|exists:addresses,id',
-            // Direct branch targeting is required for real-time cashier register desks
             'branch_id'        => 'required_if:fulfillment_type,pos|nullable|exists:branches,id',
-            // Direct raw sales arrays are required only for physical POS registers
             'items'            => 'required_if:fulfillment_type,pos|array',
             'items.*.product_id' => 'required_with:items|exists:products,id',
             'items.*.quantity' => 'required_with:items|integer|min:1',
@@ -93,12 +87,10 @@ class OrderController extends Controller
 
         $fulfillmentType = $request->input('fulfillment_type');
         
-        // ✅ FIX: Define $cart as null initially so it safely passes into the closure scope
         $cart = null; 
 
         // 2. Data Sourcing Router Switch
         if ($fulfillmentType === 'shipping') {
-            // ONLINE FLOW: Reclaim active items from the customer's cart
             $cart = Cart::where('created_by', $user->id)->with('items.product')->first();
             if (!$cart || $cart->items->isEmpty()) {
                 return response()->json(['success' => false, 'message' => 'Your shopping cart is currently empty.'], 400);
@@ -107,17 +99,14 @@ class OrderController extends Controller
             $orderItems = $cart->items;
             $totalAmount = $cart->items->sum(fn($item) => $item->quantity * $item->price);
         } else {
-            // POS FLOW: Use direct scanner item lists submitted by the cashier
             $branchId = $request->input('branch_id');
-            $orderItems = json_decode(json_encode($request->input('items'))); // Standardize array layout
+            $orderItems = json_decode(json_encode($request->input('items')));
             $totalAmount = collect($orderItems)->sum(fn($item) => $item->quantity * $item->price);
         }
 
         try {
-            // Pass $cart inside safely now since it is guaranteed to exist as an absolute reference variable
             return DB::transaction(function () use ($request, $user, $fulfillmentType, $branchId, $orderItems, $totalAmount, $cart) {
                 
-                // Real-time POS checkout matches 'completed' state instantly; Online defaults to 'pending'
                 $statusValue = ($fulfillmentType === 'pos') ? 'completed' : 'pending';
                 $initialStatus = Status::where('type', 'order')->where('value', $statusValue)->first();
 
@@ -133,7 +122,6 @@ class OrderController extends Controller
                 ]);
 
                 foreach ($orderItems as $item) {
-                    // Force row locks to prevent duplicate stock updates under high traffic load
                     $pivotRow = DB::table('branch_product')
                         ->where('branch_id', $branchId)
                         ->where('product_id', $item->product_id)
@@ -145,7 +133,6 @@ class OrderController extends Controller
                         throw new \Exception("The item '{$pName}' is out of stock at this branch location.");
                     }
 
-                    // Atomic stock deduction from the branch pool
                     DB::table('branch_product')
                         ->where('branch_id', $branchId)
                         ->where('product_id', $item->product_id)
@@ -160,7 +147,6 @@ class OrderController extends Controller
                     ]);
                 }
 
-                // If checkout is initiated by an online customer, clear out their cart
                 if ($fulfillmentType === 'shipping' && !is_null($cart)) {
                     $cart->items()->delete();
                 }
@@ -269,7 +255,6 @@ class OrderController extends Controller
 
     /**
      * Sandbox: customer confirms they "paid" (no real QR scan).
-     * POST /api/orders/{order}/confirm-paid
      */
     public function confirmPaid(Order $order): JsonResponse
     {

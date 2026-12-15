@@ -11,8 +11,6 @@ class DashboardController extends Controller
 {
     /**
      * Fetch aggregated analytic metrics for the management overview dashboard.
-     * 
-     * GET /api/dashboard/stats
      */
     public function getStats(Request $request): JsonResponse
     {
