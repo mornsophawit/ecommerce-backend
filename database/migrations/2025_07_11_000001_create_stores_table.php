@@ -16,8 +16,6 @@ return new class extends Migration
             $table->string('cover_url')->nullable();
             $table->string('description')->nullable();
             $table->string('description_kh')->nullable();
-            // No FK constraint here to avoid circular dependency with users table
-            // $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamp('created_at')->useCurrent();
             $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
