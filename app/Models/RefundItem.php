@@ -27,9 +27,6 @@ class RefundItem extends Model
         return $this->belongsTo(Refund::class);
     }
 
-    /**
-     * Map relationship safely back to order_details table
-     */
     public function orderDetail(): BelongsTo
     {
         return $this->belongsTo(OrderDetail::class, 'order_detail_id');

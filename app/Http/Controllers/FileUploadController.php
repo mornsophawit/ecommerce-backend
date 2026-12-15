@@ -16,14 +16,12 @@ class FileUploadController extends Controller
     public function upload(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|max:10240', // Max 10MB
+            'file' => 'required|image|max:10240',
         ]);
 
         try {
             $file = $request->file('file');
-            // Store explicitly on the "public" disk (storage/app/public) so Flysystem
-            // creates the directory/file with public-readable permissions, not the
-            // private (owner-only) defaults used by the generic "local" disk.
+            // Store explicitly on the "public" disk (storage/app/public)
             $path = $file->store('images', 'public');
             $url = Storage::disk('public')->url($path);
 

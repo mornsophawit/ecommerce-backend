@@ -14,10 +14,8 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-         // Safely extract parent category info from product type
         $category = $this->productType ? $this->productType->category : null;
 
-         // Extract associated stores based on assigned branch networks
         $stores = $this->branches ? $this->branches->map(fn($b) => $b->store)->filter()->unique('id')->values() : collect();
 
         return [
@@ -32,8 +30,6 @@ class ProductResource extends JsonResource
             'description' => $this->description,
             'description_kh' => $this->description_kh,
             'price' => $this->price,
-            // 'stock' => $this->stock,
-            // 3. Store Mapping (Array of stores associated with this item's branches)
             'stores' => $stores->map(fn($s) => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -44,8 +40,8 @@ class ProductResource extends JsonResource
                     'id' => $branch->id,
                     'name' => $branch->name,
                     'name_kh' => $branch->name_kh,
-                    'stock' => $branch->pivot->stock, // Pulls directly from branch_product pivot
-                    'branch_price_override' => $branch->pivot->price, // Optional custom price
+                    'stock' => $branch->pivot->stock,
+                    'branch_price_override' => $branch->pivot->price,
                 ]);
             }),
             
@@ -59,7 +55,6 @@ class ProductResource extends JsonResource
             'updated_by_name' => $this->updater ? $this->updater->name : null,
             'updated_at' => $this->updated_at,
             
-            // Nested clean components array matching standard requirements
             'images' => $this->images->map(fn($img) => [
                 'id' => $img->id,
                 'image_url' => $img->image_url,

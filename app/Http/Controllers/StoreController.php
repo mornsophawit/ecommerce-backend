@@ -13,41 +13,28 @@ use Illuminate\Support\Facades\Validator;
 class StoreController extends Controller
 {
     use ScopesToOwner;
-       /**
+    /**
      * Display a listing of stores with dynamic relation inclusion and metrics.
-     * 
-     * GET /api/store?include=branches
      */
     public function index(Request $request): JsonResponse
     {
-        // This endpoint is public (no 'auth:api' middleware), so the default
-        // guard stays 'web'. Resolve the 'api' (JWT) guard explicitly so an
-        // optional Bearer token from a logged-in admin/cashier is honored.
         /** @var User|null $user */
         $user = auth('api')->user();
 
-        // 1. Initialize a clean Eloquent query string builder base
         $query = \App\Models\Store::query();
 
-        // Store Admins only see stores they created; Cashiers inherit the
-        // scope of the store_admin who owns their assigned branch.
-        // Super Admins, customers, and guests browse the full network.
         $this->scopeToStoreOwner($query, $user);
 
-        // 2. Safely parse dynamic 'include=branches' query request arrays
         $includes = explode(',', $request->input('include', ''));
         if (in_array('branches', $includes)) {
             $query->with('branches');
         }
 
-        // Always aggregate the total branch counts cleanly to support the frontend badges
         $query->withCount('branches');
 
-        // 3. Process Pagination Mappings matching your system defaults
         $perPage = $request->input('per_page', 10);
         $stores = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
-        // 4. Transform collection objects securely to pass the branches_count down to the UI
         $transformedStores = collect($stores->items())->map(function ($store) {
             return [
                 'id' => $store->id,
@@ -55,19 +42,15 @@ class StoreController extends Controller
                 'name_kh' => $store->name_kh,
                 'description' => $store->description,
                 'description_kh' => $store->description_kh,
-                // 'image_url' => $store->image_url,
                 'profile_url' => $store->profile_url,
                 'cover_url' => $store->cover_url,
-                // Appends the counted relationship column metric natively compiled by Laravel
                 'branches_count' => (int) $store->branches_count,
-                // Pulls down the branches model structure only if explicitly requested
                 'branches' => $store->relationLoaded('branches') ? $store->branches : null,
                 'created_at' => $store->created_at,
                 'updated_at' => $store->updated_at,
             ];
         });
 
-        // 5. Output response bundle matching your standard format layout
         return response()->json([
             'success' => true,
             'message' => 'Stores network collections retrieved successfully.',
@@ -88,8 +71,6 @@ class StoreController extends Controller
     {
         /** @var User $user */
         $user = auth()->user();
-
-        // Only Super Admins and Store Admins can spawn store models
         if (!$user->isSuperAdmin() && !$user->isStoreAdmin()) {
             return response()->json(['success' => false, 'message' => 'Action Unauthorized.'], 403);
         }
@@ -130,11 +111,9 @@ class StoreController extends Controller
      */
     public function show(Store $store): JsonResponse
     {
-        // Public endpoint: resolve the 'api' guard explicitly (see index()).
         /** @var User|null $user */
         $user = auth('api')->user();
 
-        // Enforce store ownership checks for Store Admins & Cashiers
         if ($user && ($user->isStoreAdmin() || $user->isCashier()) && $store->created_by !== $user->storeOwnerId()) {
             return response()->json(['success' => false, 'message' => 'Access Denied.'], 403);
         }

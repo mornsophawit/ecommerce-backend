@@ -20,32 +20,23 @@ class ProductController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        // This endpoint is public (no 'auth:api' middleware), so the default
-        // guard stays 'web'. Resolve the 'api' (JWT) guard explicitly so an
-        // optional Bearer token from a logged-in admin/cashier is honored.
         /** @var User|null $user */
         $user = auth('api')->user();
 
         $query = Product::query();
 
-        // Store Admins only see products they created; Cashiers inherit the
-        // scope of the store_admin who owns their assigned branch. Super
-        // Admins, customers, and guests browse the full public catalog.
         $this->scopeToStoreOwner($query, $user);
 
-        // ---- existing: single product type ----
         if ($request->has('product_type_id')) {
             $query->where('product_type_id', $request->input('product_type_id'));
         }
 
-        // ---- existing: branch ----
         if ($request->has('branch_id')) {
             $query->whereHas('branches', function ($q) use ($request) {
                 $q->where('branches.id', $request->input('branch_id'));
             });
         }
 
-        // ---- existing: search ----
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -54,7 +45,6 @@ class ProductController extends Controller
             });
         }
 
-        // ---- NEW: price range (from ProductFilters) ----
         if ($request->filled('min_price')) {
             $query->where('price', '>=', (float) $request->input('min_price'));
         }
@@ -62,7 +52,6 @@ class ProductController extends Controller
             $query->where('price', '<=', (float) $request->input('max_price'));
         }
 
-        // ---- NEW: multiple product types  types=1,2,3 ----
         if ($request->filled('types')) {
             $typeIds = collect(explode(',', $request->input('types')))
                 ->map(fn ($id) => (int) trim($id))
@@ -75,8 +64,6 @@ class ProductController extends Controller
             }
         }
 
-        // ---- NEW: categories  categories=1,2 ----
-        // Assumes product_types has category_id (via productType.category)
         if ($request->filled('categories')) {
             $categoryIds = collect(explode(',', $request->input('categories')))
                 ->map(fn ($id) => (int) trim($id))
@@ -91,7 +78,6 @@ class ProductController extends Controller
             }
         }
 
-        // ---- NEW: sort (from products page select) ----
         $sort = $request->input('sort', 'featured');
         switch ($sort) {
             case 'price_asc':
@@ -104,8 +90,6 @@ class ProductController extends Controller
                 $query->orderBy('created_at', 'desc');
                 break;
             case 'popular':
-                // No sales column yet — newest as a safe fallback
-                // Later: orderByDesc('sold_count') or similar
                 $query->orderBy('created_at', 'desc');
                 break;
             case 'featured':
@@ -161,11 +145,10 @@ class ProductController extends Controller
             'unit_name' => 'nullable|string|max:20',
             'unit_name_kh' => 'nullable|string|max:255',
             
-            // Replaced 'stock' with branch data mapping array
             'branches' => 'nullable|array',
             'branches.*.branch_id' => 'required|exists:branches,id',
             'branches.*.stock' => 'required|integer|min:0',
-            'branches.*.price' => 'nullable|numeric|min:0', // Localized price override
+            'branches.*.price' => 'nullable|numeric|min:0',
 
             'images' => 'nullable|array',
             'images.*.image_url' => 'required|string|max:255',
@@ -192,7 +175,6 @@ class ProductController extends Controller
 
             $product = Product::create($productData);
 
-            // Sync stock details to specific branches
             if ($request->has('branches')) {
                 foreach ($request->input('branches') as $branch) {
                     $product->branches()->attach($branch['branch_id'], [
@@ -248,23 +230,15 @@ class ProductController extends Controller
         /** @var User $user */
         $user = auth()->user();
 
-        // if (!$user->isSuperAdmin() && !$user->isStoreAdmin()) {
-        //     return response()->json(['success' => false, 'message' => 'Action Unauthorized.'], 403);
-        // }
-
-        // 1. Super Admin bypasses all checks completely
         if (!$user->isSuperAdmin()) {
             
-            // 2. If they are a Store Admin, enforce strict multi-tenant branch checks
             if ($user->isStoreAdmin()) {
                 
-                // Check if this product is linked to any branch belonging to this Store Admin's stores
                 $hasBranchOwnership = $product->branches()
                     ->whereHas('store', function ($query) use ($user) {
-                        $query->where('created_by', $user->id); // Store 1 belongs to Store Admin 1
+                        $query->where('created_by', $user->id);
                     })->exists();
 
-                // Deny access if they didn't create the product AND it doesn't live in their branches
                 if (!$hasBranchOwnership && $product->created_by !== $user->id) {
                     return response()->json([
                         'success' => false, 
@@ -272,7 +246,6 @@ class ProductController extends Controller
                     ], 403);
                 }
             } else {
-                // Cashiers or Customers trying to hit PUT /api/products/{id}
                 return response()->json(['success' => false, 'message' => 'Action Unauthorized.'], 403);
             }
         }
@@ -304,7 +277,6 @@ class ProductController extends Controller
             $productData['updated_by'] = $user->id;
             $product->update($productData);
 
-            // Sync branches mapping values
             if ($request->has('branches')) {
                 $syncData = [];
                 foreach ($request->input('branches') as $branch) {
@@ -349,20 +321,15 @@ class ProductController extends Controller
         });
     }
 
-    /**
-     * Remove the specified product resource from storage.
-     */
     public function destroy(Product $product): JsonResponse
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        // 1. Super Admin bypasses all checks completely
         if (!$user->isSuperAdmin()) {
             
             if ($user->isStoreAdmin()) {
                 
-                // Check if this product is tied to their branches
                 $hasBranchOwnership = $product->branches()
                     ->whereHas('store', function ($query) use ($user) {
                         $query->where('created_by', $user->id);
@@ -379,7 +346,6 @@ class ProductController extends Controller
             }
         }
 
-        // 2. Proceed with your original product deletion logic
         $product->delete();
 
         return response()->json([

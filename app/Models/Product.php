@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\ProductType;
-// use App\Models\Store;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,8 +16,6 @@ class Product extends Model
 
      protected $fillable = [
         'product_type_id',
-        // 'user_id',
-        // 'store_id',
         'name',
         'name_kh',
         'description',

@@ -22,12 +22,10 @@ class StoreResource extends JsonResource
             'cover_url' => $this->cover_url,
             'description' => $this->description,
             'description_kh' => $this->description_kh,
-
             'branches_count' => $this->branches_count ?? 0,
             
             // Conditionally loads branches array layout if requested in query parameters
             'branches' => BranchResource::collection($this->whenLoaded('branches')),
-            
             'created_by' => $this->created_by,
             'created_by_name' => $this->creator ? $this->creator->name : null,
             'created_at' => $this->created_at,

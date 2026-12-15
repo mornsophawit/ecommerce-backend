@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         // 1. Core Super Admin Account
@@ -70,49 +67,3 @@ class UserSeeder extends Seeder
         ]);
     }
 }
-
-
-
-
-
-
-
-// // Super Admin — global platform administrator
-//         User::updateOrCreate(
-//             ['email' => 'superadmin@gmail.com'],
-//             [
-//                 'name'     => 'Super Admin',
-//                 'password' => Hash::make('TestPass'),
-//                 'role'     => 'super_admin',
-//             ]
-//         );
-
-//         // Store Admin — manages a store and its cashiers
-//         User::updateOrCreate(
-//             ['email' => 'storeadmin@gmail.com'],
-//             [
-//                 'name'     => 'Store Admin',
-//                 'password' => Hash::make('TestPass'),
-//                 'role'     => 'store_admin',
-//             ]
-//         );
-
-//         // Cashier — POS / sells products in-store
-//         User::updateOrCreate(
-//             ['email' => 'cashier@gmail.com'],
-//             [
-//                 'name'     => 'Cashier',
-//                 'password' => Hash::make('TestPass'),
-//                 'role'     => 'cashier',
-//             ]
-//         );
-
-//         // Customer — registered buyer
-//         User::updateOrCreate(
-//             ['email' => 'customer@gmail.com'],
-//             [
-//                 'name'     => 'Customer',
-//                 'password' => Hash::make('123123'),
-//                 'role'     => 'customer',
-//             ]
-//         );

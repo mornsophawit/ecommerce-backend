@@ -306,7 +306,6 @@ class PaymentController extends Controller
 
     /**
      * Display a specific payment transaction record summary layout.
-     * GET /api/payments/{id}
      */
     public function show(Payment $payment): JsonResponse
     {

@@ -18,16 +18,13 @@ class CartController extends Controller
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        // 1. Fetch or instantiate the active cart footprint shell for this user session
         $cart = Cart::firstOrCreate(
             ['created_by' => $user->id],
             ['updated_by' => $user->id, 'expires_at' => now()->addDays(7)]
         );
 
-        // 2. Fixed: Safely load properties using your synchronized model method definitions
         $relations = ['items.product.images', 'items.branch'];
         
-        // Checks dynamically if your model contains the clean productOption method binding
         if (method_exists(new \App\Models\CartItem(), 'productOption')) {
             $relations[] = 'items.productOption';
         }
@@ -160,7 +157,6 @@ class CartController extends Controller
                         'updated_by' => $user->id,
                     ];
 
-                    // Only set when present (column is nullable)
                     if ($request->filled('product_option_id')) {
                         $data['product_option_id'] = $request->product_option_id;
                     }
@@ -206,7 +202,6 @@ class CartController extends Controller
     }
     /**
      * Remove an explicit single item row from the shopping cart.
-     * DELETE /api/cart/item/{itemId}
      */
     public function removeItem($itemId): JsonResponse
     {
@@ -232,18 +227,15 @@ class CartController extends Controller
 
     /**
      * Completely empty all contents inside the authenticated user's cart.
-     * DELETE /api/cart/clear
      */
     public function clearCart(): JsonResponse
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
 
-        // 1. Locate the user's root cart footprint profile
         $cart = Cart::where('created_by', $user->id)->first();
 
         if ($cart) {
-            // 2. Erase ALL nested child rows linked to this cart simultaneously
             $cart->items()->delete(); 
         }
 
@@ -256,7 +248,6 @@ class CartController extends Controller
 
     /**
      * Update the quantity of a specific item in the authenticated user's cart.
-     * PUT/PATCH /api/cart/item/{itemId}
      */
     public function updateItemQuantity(Request $request, $itemId): JsonResponse
     {
@@ -295,7 +286,7 @@ class CartController extends Controller
         $cart = Cart::where('created_by', $user->id)->first();
         if ($cart) {
             $cart->load([
-                'items.product.images', // Crucial for parsing item.product.images fallback helper
+                'items.product.images',
                 'items.product.options',
                 'items.branch'
             ]);

@@ -2,17 +2,14 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-// use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
 {
-    // use HasApiTokens, HasFactory, Notifiable;
     use HasFactory, Notifiable;
 
     /**
@@ -104,13 +101,6 @@ class User extends Authenticatable implements JWTSubject
         return $this->role === 'customer';
     }
 
-    /**
-     * Resolve the store_admin id that this user's admin-panel visibility is
-     * scoped to:
-     * - store_admin: their own id (they see what they personally created).
-     * - cashier: the store_admin who owns the store of their assigned branch.
-     * - everyone else (super_admin/customer): null, meaning "not scoped here".
-     */
     public function storeOwnerId(): ?int
     {
         if ($this->isStoreAdmin()) {

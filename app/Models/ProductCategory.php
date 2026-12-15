@@ -66,9 +66,6 @@ class ProductCategory extends Model
         return $this->hasMany(ProductCategory::class, 'parent_id')->orderBy('display_order', 'asc');
     }
 
-    /**
-     * Get the product sub-types under this category.
-     */
     public function productTypes(): HasMany
     {
         return $this->hasMany(ProductType::class, 'category_id');

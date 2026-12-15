@@ -15,18 +15,10 @@ class StoreFrontController extends Controller
 {
     /**
      * Public endpoint feeding the storefront homepage shelves in ONE request.
-     *
-     * Route (outside the auth group — guests browse the storefront):
-     *   Route::get('/storefront/home', [StorefrontController::class, 'home']);
-     *
      * Query params (all optional):
      *   branch_id      only products stocked at this branch (also what the customer will buy from)
      *   per_row        products per shelf, default 10, max 20
      *   category_rows  how many category shelves, default 6, max 12
-     *
-     * Table/column names assumed from your OrderController / ProductController:
-     *   order_details(order_id, product_id, quantity), orders(status_id, created_at),
-     *   statuses(type, value), branch_product(branch_id, product_id, stock).
      */
     private const RELATIONS = ['productType.category', 'images', 'options', 'branches.store', 'creator', 'updater'];
     private const TRENDING_DAYS = 14;

@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Order;
-use App\Models\OrderDetail;
 use App\Models\Status;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +24,7 @@ class Refund extends Model
         'updated_by',
     ];
 
-    public $timestamps = false; // Only created_at, no updated_at
+    public $timestamps = false;
 
     protected $casts = [
         'created_at' => 'datetime',
@@ -36,11 +35,6 @@ class Refund extends Model
     {
         return $this->belongsTo(Order::class);
     }
-
-    // public function orderDetail()
-    // {
-    //     return $this->belongsTo(OrderDetail::class, 'order_item_id');
-    // }
 
     public function status(): BelongsTo
     {
