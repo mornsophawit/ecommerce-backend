@@ -34,25 +34,16 @@ class ProductType extends Model
         'updated_at' => 'datetime',
     ];
 
-    /**
-     * Get the product category that owns the product type.
-     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class, 'category_id');
     }
 
-    /**
-     * Relationship to fetch the creator's user record.
-     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /**
-     * Relationship to fetch the updater's user record.
-     */
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');

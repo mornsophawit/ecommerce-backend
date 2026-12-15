@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Product;
 use App\Models\User;
-use App\Models\CartItem;
-use App\Models\OrderDetail;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductOption extends Model
@@ -16,7 +14,6 @@ class ProductOption extends Model
 
     protected $fillable = [
         'product_id',
-        // 'user_id',
         'option_type',
         'option_type_kh',
         'option_name',
@@ -48,24 +45,4 @@ class ProductOption extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
-
-    // public function cartItems()
-    // {
-    //     return $this->belongsToMany(
-    //         CartItem::class,
-    //         'cart_item_product_option',
-    //         'product_option_id',
-    //         'cart_item_id'
-    //     );
-    // }
-
-    // public function orderDetails()
-    // {
-    //     return $this->belongsToMany(
-    //         OrderDetail::class,
-    //         'order_detail_product_option',
-    //         'product_option_id',
-    //         'order_detail_id'
-    //     );
-    // }
 }

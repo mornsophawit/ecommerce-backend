@@ -43,14 +43,4 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(ProductOption::class, 'product_option_id');
     }
-
-    // public function options()
-    // {
-    //     return $this->belongsToMany(
-    //         ProductOption::class,
-    //         'order_detail_product_option',
-    //         'order_detail_id',
-    //         'product_option_id'
-    //     );
-    // }
 }
